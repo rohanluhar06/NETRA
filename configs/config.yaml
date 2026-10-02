@@ -1,0 +1,195 @@
+# NETRA Configuration
+# Application
+app:
+  name: "NETRA"
+  version: "1.0.0"
+  environment: "development"  # development, staging, production
+  debug: true
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "json"  # json, text
+  output: "stdout"  # stdout, file
+  file_path: "/var/log/netra/app.log"
+  max_bytes: 10485760  # 10MB
+  backup_count: 5
+
+# Kafka
+kafka:
+  bootstrap_servers: "localhost:9092"
+  topics:
+    raw: "netra.raw"
+    normalized: "netra.normalized"
+    features: "netra.features"
+    alerts: "netra.alerts"
+    deadletter: "netra.deadletter"
+  consumer_group: "netra-processor"
+  producer:
+    acks: "all"
+    retries: 3
+    batch_size: 16384
+    linger_ms: 5
+  consumer:
+    auto_offset_reset: "latest"
+    enable_auto_commit: true
+    auto_commit_interval_ms: 5000
+
+# Redis
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+  password: null
+  max_connections: 50
+  socket_timeout: 5
+  socket_connect_timeout: 5
+
+# PostgreSQL
+postgres:
+  host: "localhost"
+  port: 5432
+  database: "netra"
+  user: "netra"
+  password: "netra_password"
+  pool_size: 10
+  max_overflow: 20
+
+# Streaming Engine
+streaming:
+  window_size_seconds: 10
+  stride_seconds: 1
+  max_events_per_window: 100000
+  watermark_delay_seconds: 5
+  allowed_lateness_seconds: 2
+
+# Feature Engine
+features:
+  short_term_window_seconds: 10
+  long_term_window_seconds: 300  # 5 minutes
+  max_behavioral_state_size: 10000
+  entropy_bins: 256
+  iat_max_samples: 1000
+
+# Detector Thresholds
+detectors:
+  ddos:
+    packet_rate_threshold: 10000
+    byte_rate_threshold: 10000000
+    source_entropy_threshold: 8.0
+    syn_rate_threshold: 5000
+    min_confidence: 0.7
+  reconnaissance:
+    connection_rate_threshold: 100
+    unique_dst_ports_threshold: 50
+    unique_dst_hosts_threshold: 100
+    fan_out_threshold: 50
+    min_confidence: 0.65
+  c2:
+    iat_cv_threshold: 0.1  # Coefficient of variation
+    periodicity_threshold: 0.7
+    dst_persistence_threshold: 0.8
+    min_confidence: 0.7
+  dga:
+    entropy_threshold: 3.5
+    ngram_anomaly_threshold: 0.8
+    min_query_length: 8
+    min_confidence: 0.75
+  dns_tunneling:
+    query_length_threshold: 50
+    entropy_threshold: 4.0
+    frequency_threshold: 100
+    subdomain_depth_threshold: 5
+    min_confidence: 0.7
+  exfiltration:
+    outbound_volume_threshold: 100000000  # 100MB
+    asymmetry_threshold: 10.0
+    transfer_rate_threshold: 1000000  # 1MB/s
+    dst_persistence_threshold: 0.5
+    min_confidence: 0.65
+  encrypted_malware:
+    ja3_anomaly_threshold: 0.8
+    packet_size_entropy_threshold: 3.0
+    timing_regularity_threshold: 0.8
+    min_confidence: 0.7
+
+# Decision Engine
+decision:
+  detection_threshold: 0.7
+  benign_threshold: 0.3
+  unknown_threshold: 0.5
+  min_required_features_ratio: 0.6
+
+# Confidence Engine
+confidence:
+  base_weight: 0.5
+  availability_weight: 0.3
+  evidence_weight: 0.2
+  calibration_enabled: true
+
+# Severity Engine
+severity:
+  critical_confidence: 0.9
+  high_confidence: 0.8
+  medium_confidence: 0.6
+  low_confidence: 0.4
+  critical_scale_multiplier: 1000000
+  high_scale_multiplier: 100000
+  medium_scale_multiplier: 10000
+  low_scale_multiplier: 1000
+
+# Alerting
+alerts:
+  max_alerts_per_second: 100
+  deduplication_window_seconds: 60
+  retention_days: 90
+  storage_backend: "postgres"  # postgres, parquet, json
+
+# Dashboard
+dashboard:
+  host: "0.0.0.0"
+  port: 8080
+  theme: "dark"
+  refresh_interval_seconds: 5
+  max_alerts_display: 1000
+
+# Model Registry
+models:
+  registry_path: "./models"
+  version_format: "v{major}.{minor}.{patch}"
+  metadata_file: "model_metadata.yaml"
+
+# Ingestion
+ingestion:
+  csv:
+    chunk_size: 10000
+    delimiter: ","
+    encoding: "utf-8"
+  pcap:
+    snaplen: 65535
+    promiscuous: false
+    timeout_ms: 1000
+    bpf_filter: ""
+  netflow:
+    version: 5  # v5, v9, ipfix
+    port: 2055
+  ipfix:
+    port: 4739
+    template_refresh_timeout: 600
+  zeek:
+    log_dir: "./data/zeek"
+    log_types: ["conn", "dns", "ssl", "http", "files"]
+
+# Security
+security:
+  api_key_enabled: false
+  api_key_header: "X-API-Key"
+  allowed_origins: ["*"]
+  rate_limit_requests: 100
+  rate_limit_window_seconds: 60
+
+# Health Checks
+health:
+  enabled: true
+  interval_seconds: 30
+  timeout_seconds: 10
