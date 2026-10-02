@@ -1,0 +1,4 @@
+Timestamp,Flow ID,Source IP,Source Port,Destination IP,Destination Port,Protocol,Flow Duration,Total Fwd Packets,Total Length of Fwd Packets
+2026-10-02 10:00:01,flow-001,10.0.0.1,12345,10.0.0.100,80,6,1000000,100,8000
+2026-10-02 10:00:02,flow-002,10.0.0.2,12346,10.0.0.100,80,6,1000000,150,12000
+2026-10-02 10:00:03,flow-003,10.0.0.3,12347,10.0.0.100,80,6,1000000,200,16000
