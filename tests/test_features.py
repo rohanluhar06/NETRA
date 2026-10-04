@@ -528,3 +528,15 @@ def test_iat_is_none_with_less_than_two_events():
 
     assert features["iat_mean"] is None
     assert features["iat_std"] is None
+def test_iat_is_none_with_no_events():
+    events = []
+
+    extractor = CoreTrafficFeatures()
+
+    features = extractor.extract(
+        events,
+        FeatureWindow(duration_seconds=10),
+    )
+
+    assert features["iat_mean"] is None
+    assert features["iat_std"] is None
