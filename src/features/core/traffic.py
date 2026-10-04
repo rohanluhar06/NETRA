@@ -5,7 +5,7 @@ from schema import FeatureStatus, NETRAEvent
 
 
 class CoreTrafficFeatures:
-    """Extracts basic traffic-volume features from NETRA events."""
+    """Extracts basic traffic-volume and diversity features from NETRA events."""
 
     def extract(
         self,
@@ -26,6 +26,10 @@ class CoreTrafficFeatures:
             "flow_rate": self._rate(flow_count, window),
             "packet_rate": self._rate(packet_count, window),
             "byte_rate": self._rate(byte_count, window),
+            "unique_source_ips": self._unique_source_ips(events),
+            "unique_destination_ips": self._unique_destination_ips(events),
+            "unique_source_ports": self._unique_source_ports(events),
+            "unique_destination_ports": self._unique_destination_ports(events),
         }
 
     @staticmethod
@@ -72,3 +76,43 @@ class CoreTrafficFeatures:
             raise ValueError("Window duration must be greater than zero.")
 
         return value / window.duration_seconds
+
+    @staticmethod
+    def _unique_source_ips(events: Sequence[NETRAEvent]) -> int:
+        return len(
+            {
+                event.src_ip
+                for event in events
+                if event.src_ip
+            }
+        )
+
+    @staticmethod
+    def _unique_destination_ips(events: Sequence[NETRAEvent]) -> int:
+        return len(
+            {
+                event.dst_ip
+                for event in events
+                if event.dst_ip
+            }
+        )
+
+    @staticmethod
+    def _unique_source_ports(events: Sequence[NETRAEvent]) -> int:
+        return len(
+            {
+                event.src_port
+                for event in events
+                if event.src_port is not None
+            }
+        )
+
+    @staticmethod
+    def _unique_destination_ports(events: Sequence[NETRAEvent]) -> int:
+        return len(
+            {
+                event.dst_port
+                for event in events
+                if event.dst_port is not None
+            }
+        )
