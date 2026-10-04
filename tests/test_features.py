@@ -296,3 +296,118 @@ def test_unique_destination_ports():
     )
 
     assert features["unique_destination_ports"] == 2
+def test_tcp_syn_count():
+    events = [
+        make_event("flow-001"),
+        make_event("flow-002"),
+        make_event("flow-003"),
+    ]
+
+    events[0].tcp_syn_count = FeatureValue(
+        value=10,
+        status=FeatureStatus.AVAILABLE,
+        source=FeatureSource.DATASET,
+    )
+
+    events[1].tcp_syn_count = FeatureValue(
+        value=20,
+        status=FeatureStatus.AVAILABLE,
+        source=FeatureSource.DATASET,
+    )
+
+    events[2].tcp_syn_count = FeatureValue(
+        value=5,
+        status=FeatureStatus.AVAILABLE,
+        source=FeatureSource.DATASET,
+    )
+
+    extractor = CoreTrafficFeatures()
+
+    features = extractor.extract(
+        events,
+        FeatureWindow(duration_seconds=10),
+    )
+
+    assert features["tcp_syn_count"] == 35
+
+
+def test_tcp_rst_count():
+    events = [
+        make_event("flow-001"),
+        make_event("flow-002"),
+        make_event("flow-003"),
+    ]
+
+    events[0].tcp_rst_count = FeatureValue(
+        value=3,
+        status=FeatureStatus.AVAILABLE,
+        source=FeatureSource.DATASET,
+    )
+
+    events[1].tcp_rst_count = FeatureValue(
+        value=7,
+        status=FeatureStatus.AVAILABLE,
+        source=FeatureSource.DATASET,
+    )
+
+    events[2].tcp_rst_count = FeatureValue(
+        value=2,
+        status=FeatureStatus.AVAILABLE,
+        source=FeatureSource.DATASET,
+    )
+
+    extractor = CoreTrafficFeatures()
+
+    features = extractor.extract(
+        events,
+        FeatureWindow(duration_seconds=10),
+    )
+
+    assert features["tcp_rst_count"] == 12
+
+
+def test_tcp_syn_count_ignores_missing_values():
+    events = [
+        make_event("flow-001"),
+        make_event("flow-002"),
+        make_event("flow-003"),
+    ]
+
+    events[0].tcp_syn_count = FeatureValue(
+        value=10,
+        status=FeatureStatus.AVAILABLE,
+        source=FeatureSource.DATASET,
+    )
+
+    events[1].tcp_syn_count = None
+
+    events[2].tcp_syn_count = FeatureValue(
+        value=5,
+        status=FeatureStatus.AVAILABLE,
+        source=FeatureSource.DATASET,
+    )
+
+    extractor = CoreTrafficFeatures()
+
+    features = extractor.extract(
+        events,
+        FeatureWindow(duration_seconds=10),
+    )
+
+    assert features["tcp_syn_count"] == 15
+
+
+def test_tcp_syn_count_is_none_when_unavailable():
+    events = [
+        make_event("flow-001"),
+        make_event("flow-002"),
+    ]
+
+    extractor = CoreTrafficFeatures()
+
+    features = extractor.extract(
+        events,
+        FeatureWindow(duration_seconds=10),
+    )
+
+    assert features["tcp_syn_count"] is None

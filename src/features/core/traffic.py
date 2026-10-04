@@ -30,6 +30,8 @@ class CoreTrafficFeatures:
             "unique_destination_ips": self._unique_destination_ips(events),
             "unique_source_ports": self._unique_source_ports(events),
             "unique_destination_ports": self._unique_destination_ports(events),
+            "tcp_syn_count": self._tcp_syn_count(events),
+            "tcp_rst_count": self._tcp_rst_count(events),
         }
 
     @staticmethod
@@ -116,3 +118,30 @@ class CoreTrafficFeatures:
                 if event.dst_port is not None
             }
         )
+    @staticmethod
+    def _tcp_syn_count(events: Sequence[NETRAEvent]) -> int | None:
+        values = [
+            event.tcp_syn_count.value
+            for event in events
+            if event.tcp_syn_count is not None
+            and event.tcp_syn_count.status == FeatureStatus.AVAILABLE
+        ]
+
+        if not values:
+            return None
+
+        return sum(values)
+
+    @staticmethod
+    def _tcp_rst_count(events: Sequence[NETRAEvent]) -> int | None:
+        values = [
+            event.tcp_rst_count.value
+            for event in events
+            if event.tcp_rst_count is not None
+            and event.tcp_rst_count.status == FeatureStatus.AVAILABLE
+        ]
+
+        if not values:
+            return None
+
+        return sum(values)
