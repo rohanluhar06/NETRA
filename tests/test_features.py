@@ -19,9 +19,10 @@ def make_event(
     dst_port: int | None = 80,
     packet_count: int | None = 10,
     byte_count: int | None = 1000,
+    timestamp: datetime | None = None,
 ) -> NETRAEvent:
     return NETRAEvent(
-        timestamp=datetime.now(timezone.utc),
+        timestamp=timestamp or datetime.now(timezone.utc),
         source=FeatureSource.DATASET,
         flow_id=flow_id,
         src_ip=src_ip,
@@ -411,3 +412,119 @@ def test_tcp_syn_count_is_none_when_unavailable():
     )
 
     assert features["tcp_syn_count"] is None
+def test_iat_mean():
+    events = [
+        make_event(
+            "flow-001",
+            timestamp=datetime(
+                2026,
+                10,
+                4,
+                10,
+                0,
+                0,
+                tzinfo=timezone.utc,
+            ),
+        ),
+        make_event(
+            "flow-002",
+            timestamp=datetime(
+                2026,
+                10,
+                4,
+                10,
+                0,
+                0,
+                500000,
+                tzinfo=timezone.utc,
+            ),
+        ),
+        make_event(
+            "flow-003",
+            timestamp=datetime(
+                2026,
+                10,
+                4,
+                10,
+                0,
+                1,
+                tzinfo=timezone.utc,
+            ),
+        ),
+    ]
+
+    extractor = CoreTrafficFeatures()
+
+    features = extractor.extract(
+        events,
+        FeatureWindow(duration_seconds=10),
+    )
+
+    assert features["iat_mean"] == 0.5
+
+
+def test_iat_std():
+    events = [
+        make_event(
+            "flow-001",
+            timestamp=datetime(
+                2026,
+                10,
+                4,
+                10,
+                0,
+                0,
+                tzinfo=timezone.utc,
+            ),
+        ),
+        make_event(
+            "flow-002",
+            timestamp=datetime(
+                2026,
+                10,
+                4,
+                10,
+                0,
+                0,
+                500000,
+                tzinfo=timezone.utc,
+            ),
+        ),
+        make_event(
+            "flow-003",
+            timestamp=datetime(
+                2026,
+                10,
+                4,
+                10,
+                0,
+                1,
+                tzinfo=timezone.utc,
+            ),
+        ),
+    ]
+
+    extractor = CoreTrafficFeatures()
+
+    features = extractor.extract(
+        events,
+        FeatureWindow(duration_seconds=10),
+    )
+
+    assert features["iat_std"] == 0.0
+
+
+def test_iat_is_none_with_less_than_two_events():
+    events = [
+        make_event("flow-001"),
+    ]
+
+    extractor = CoreTrafficFeatures()
+
+    features = extractor.extract(
+        events,
+        FeatureWindow(duration_seconds=10),
+    )
+
+    assert features["iat_mean"] is None
+    assert features["iat_std"] is None

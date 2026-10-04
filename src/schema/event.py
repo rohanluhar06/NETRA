@@ -23,6 +23,9 @@ class NETRAEvent(BaseModel):
     packet_count: FeatureValue | None = None
     byte_count: FeatureValue | None = None
 
+    iat_mean: FeatureValue | None = None
+    iat_std: FeatureValue | None = None
+
     tcp_syn_count: FeatureValue | None = None
     tcp_rst_count: FeatureValue | None = None
 

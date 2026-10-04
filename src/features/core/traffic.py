@@ -1,11 +1,12 @@
 from collections.abc import Sequence
+from statistics import mean, pstdev
 
 from features.window import FeatureWindow
 from schema import FeatureStatus, NETRAEvent
 
 
 class CoreTrafficFeatures:
-    """Extracts basic traffic-volume and diversity features from NETRA events."""
+    """Extracts basic traffic-volume, diversity, and timing features."""
 
     def extract(
         self,
@@ -18,6 +19,7 @@ class CoreTrafficFeatures:
         packet_count = self._packet_count(events)
         byte_count = self._byte_count(events)
         flow_count = self._flow_count(events)
+        iat_mean, iat_std = self._iat_stats(events)
 
         return {
             "flow_count": flow_count,
@@ -32,6 +34,8 @@ class CoreTrafficFeatures:
             "unique_destination_ports": self._unique_destination_ports(events),
             "tcp_syn_count": self._tcp_syn_count(events),
             "tcp_rst_count": self._tcp_rst_count(events),
+            "iat_mean": iat_mean,
+            "iat_std": iat_std,
         }
 
     @staticmethod
@@ -118,6 +122,7 @@ class CoreTrafficFeatures:
                 if event.dst_port is not None
             }
         )
+
     @staticmethod
     def _tcp_syn_count(events: Sequence[NETRAEvent]) -> int | None:
         values = [
@@ -145,3 +150,22 @@ class CoreTrafficFeatures:
             return None
 
         return sum(values)
+
+    @staticmethod
+    def _iat_stats(
+        events: Sequence[NETRAEvent],
+    ) -> tuple[float | None, float | None]:
+        if len(events) < 2:
+            return None, None
+
+        timestamps = sorted(event.timestamp for event in events)
+
+        iats = [
+            (timestamps[index] - timestamps[index - 1]).total_seconds()
+            for index in range(1, len(timestamps))
+        ]
+
+        if not iats:
+            return None, None
+
+        return mean(iats), pstdev(iats)
